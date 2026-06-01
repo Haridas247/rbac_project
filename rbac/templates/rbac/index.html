@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RBAC Front Page</title>
+</head>
+<body>
+    <h2>Welcome {{ user.username }}</h2>
+
+    {% if perms.rbac.view_post %}
+        <p>You can view posts.</p>
+    {% elif perms.rbac.edit_post %}
+        <p>You can edit posts.</p>
+    {% elif perms.rbac.admin_access %}
+        <p>You have full access.</p>
+    {% else %}
+        <p>No special permissions.</p>
+    {% endif %}
+</body>
+</html>

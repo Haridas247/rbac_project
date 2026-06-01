@@ -1,5 +1,6 @@
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
+from django.shortcuts import render
 from .utils import (
     permission_required,
     role_required,
@@ -9,6 +10,8 @@ from .utils import (
     get_user_permissions,
 )
 
+def front_page(request):
+    return render(request, "rbac/index.html")  
 
 @login_required
 def my_profile(request):
