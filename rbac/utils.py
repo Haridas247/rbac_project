@@ -1,8 +1,10 @@
 from functools import wraps
 from django.http import HttpResponseForbidden
 from django.contrib.auth.decorators import login_required
+from django.core.cache import cache
 from .models import UserRole, AuditLog
 
+CACHE_TTL =300
 
 def get_client_ip(request):
     forwarded = request.META.get('HTTP_X_FORWARDED_FOR')
@@ -12,16 +14,34 @@ def get_client_ip(request):
 
 
 def get_user_role(user):
-    try:
-        return UserRole.objects.select_related('role').get(user=user).role
-    except UserRole.DoesNotExist:
+  if not user.is_authenticated:
+        return None
+  cache_key = f"user_role_{user.id}"
+  cached_role = cache.get(cache_key)
+  if cached_role is not None:
+      return cached_role  # Cache Hit!
+  try:
+        role = UserRole.objects.select_related('role').get(user=user).role
+        cache.set(cache_key, role, CACHE_TTL)
+        return role
+  except UserRole.DoesNotExist:
         return None
 
 
 def get_user_permissions(user):
+    if not user.is_authenticated:
+        return []
+    cache_key = f"user_perms_{user.id}"
+    cached_perms = cache.get(cache_key)
+    
+    if cached_perms is not None:
+        return cached_perms 
+        
     role = get_user_role(user)
     if role:
-        return list(role.permissions.values_list('codename', flat=True))
+        perms = list(role.permissions.values_list('codename', flat=True))
+        cache.set(cache_key, perms, CACHE_TTL)
+        return perms
     return []
 
 

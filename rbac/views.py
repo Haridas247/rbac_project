@@ -11,6 +11,12 @@ from .utils import (
 )
 
 def front_page(request):
+    user_perms = get_user_permissions(request.user) if request.user.is_authenticated else []
+    
+    context = {
+        'user': request.user,
+        'custom_permissions': user_perms, # Send the list to HTML
+    }
     return render(request, "rbac/index.html")  
 
 @login_required

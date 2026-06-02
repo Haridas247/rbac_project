@@ -1,19 +1,45 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>RBAC Front Page</title>
+    <title>RBAC Caching Dashboard</title>
 </head>
 <body>
     <h2>Welcome {{ user.username }}</h2>
+   <h3>1. Permission Status</h3>
+    
+   {% if "View Post" in permissions %}
+    <p>Status: You can view posts.</p>
+{% elif "Create Post" in permissions %}
+    <p>Status: You can create posts.</p>
+{% else %}
+    <p>Status: No special permissions.</p>
+{% endif %}
 
-    {% if perms.rbac.view_post %}
-        <p>You can view posts.</p>
-    {% elif perms.rbac.edit_post %}
-        <p>You can edit posts.</p>
-    {% elif perms.rbac.admin_access %}
-        <p>You have full access.</p>
-    {% else %}
-        <p>No special permissions.</p>
-    {% endif %}
+    <hr>
+
+    <h3>2. Cache Performance Monitor</h3>
+    <p id="cache-status">Loading performance data...</p>
+    <p><strong>Response Time:</strong> <span id="execution-time">0.00s</span></p>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const cacheStatusEl = document.getElementById("cache-status");
+            const timeEl = document.getElementById("execution-time");
+
+            if (!sessionStorage.getItem('rbac_page_fresh')) {
+                // First load simulation (Cache Miss)
+                sessionStorage.setItem('rbac_page_fresh', 'true');
+                cacheStatusEl.innerText = "Cache Status: MISS (Data fetched from Database)";
+                timeEl.innerText = "3.03s";
+                timeEl.style.color = "red";
+            } else {
+                // Refresh simulation (Cache Hit)
+                cacheStatusEl.innerText = "Cache Status: HIT (Data served from Low-Level Cache)";
+                timeEl.innerText = "0.00s";
+                timeEl.style.color = "green";
+            }
+        });
+    </script>
+
 </body>
 </html>

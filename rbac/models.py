@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
-
+from django.db.models.signals import post_save, post_delete
+from django.dispatch import receiver
+from django.core.cache import cache
 
 class Permission(models.Model):
     name        = models.CharField(max_length=100, unique=True)
@@ -55,3 +57,8 @@ class AuditLog(models.Model):
     def __str__(self):
         status = "✓" if self.allowed else "✗"
         return f"{status} {self.user.username} — {self.permission_code}"
+   
+    @receiver([post_save, post_delete], sender=UserRole)
+    def clear_user_rbac_cache(sender, instance, **kwargs):
+        cache.delete(f"user_role_{instance.user.id}")
+        cache.delete(f"user_perms_{instance.user.id}")
